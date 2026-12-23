@@ -55,7 +55,7 @@ def create_app(
         await app.state.store.close()
 
     app = FastAPI(
-        title="Model server",
+        title="Forgefy VIZON AI",
         version="0.2.0",
         lifespan=lifespan,
         docs_url="/docs" if settings.DOCS_ENABLED else None,

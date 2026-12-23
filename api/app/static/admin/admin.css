@@ -1,50 +1,75 @@
-/* Admin console — an operations screen: quiet surfaces, one signal colour. */
+/* Forgefy VIZON AI console. Colours and type follow the Forgefy frontends
+   (forgefy-dashboard and forgefy-meeting-to-app styles.css): warm editorial
+   palette, burnt-sienna accent, dark sidebar. Fonts are served from here
+   because the console's CSP allows nothing from other sites. */
 
+@font-face { font-family: "DM Sans"; font-weight: 100 1000; font-display: swap; src: url("fonts/dm-sans.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-display: swap; src: url("fonts/playfair-display.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("fonts/jetbrains-mono.woff2") format("woff2"); }
+
+/* Dark: the frontends' .dark palette */
 :root {
-  --bg: #0f1216;
-  --panel: #151a20;
-  --panel-2: #1b2129;
-  --line: #252d37;
-  --text: #e5e8ec;
-  --muted: #8a94a2;
-  --faint: #5d6774;
-  --ok: #3ddc97;
-  --ok-dim: rgba(61, 220, 151, .14);
-  --warn: #f2b04a;
-  --warn-dim: rgba(242, 176, 74, .13);
-  --bad: #ff6b6b;
-  --bad-dim: rgba(255, 107, 107, .13);
-  --accent: #3ddc97;
-  --accent-ink: #06130d;
-  --radius: 10px;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* Chart series, distinguishable in both themes */
-  --s1: #3ddc97; --s2: #6aa9ff; --s3: #f2b04a; --s4: #c88bff; --s5: #ff8a65; --s6: #4dd0e1;
+  --bg: oklch(0.133 0.012 50);
+  --panel: oklch(0.168 0.010 52);
+  --panel-2: oklch(0.200 0.008 52);
+  --line: oklch(0.240 0.008 52);
+  --text: oklch(0.918 0.012 78);
+  --muted: oklch(0.760 0.016 60);
+  --faint: oklch(0.630 0.012 58);
+  --ok: oklch(0.780 0.150 152);
+  --warn: oklch(0.800 0.140 70);
+  --bad: oklch(0.704 0.191 22.216);
+  --accent: oklch(0.598 0.135 45);          /* #C4622D burnt sienna */
+  --accent-ink: oklch(0.985 0.006 85);
+  --accent-soft: oklch(0.215 0.025 50);
+  --ok-dim: color-mix(in oklch, var(--ok) 14%, transparent);
+  --warn-dim: color-mix(in oklch, var(--warn) 14%, transparent);
+  --bad-dim: color-mix(in oklch, var(--bad) 14%, transparent);
+  --radius: 12px;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Playfair Display", Georgia, serif;
+  /* Chart series: the frontends' chart palette, sienna first */
+  --s1: oklch(0.646 0.180 41); --s2: oklch(0.680 0.118 185); --s3: oklch(0.769 0.188 70);
+  --s4: oklch(0.680 0.150 300); --s5: oklch(0.680 0.140 240); --s6: oklch(0.720 0.140 155);
+  /* Sidebar: dark in both themes, as in the Forgefy dashboard */
+  --side-bg: oklch(0.168 0.010 52);
+  --side-hover: oklch(0.200 0.008 52);
+  --side-active: oklch(0.240 0.012 50);
+  --side-line: oklch(0.240 0.008 52);
+  --side-text: oklch(0.918 0.012 78);
+  --side-muted: oklch(0.740 0.014 62);
+  --side-faint: oklch(0.632 0.012 60);
   color-scheme: dark;
 }
 
+/* Light: the frontends' default palette */
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f4f5f7;
-    --panel: #ffffff;
-    --panel-2: #f0f2f5;
-    --line: #dfe3e8;
-    --text: #161a1f;
-    --muted: #5b6573;
-    --faint: #8a94a2;
-    --ok: #0f9d63;
-    --ok-dim: rgba(15, 157, 99, .1);
-    --warn: #b7791f;
-    --warn-dim: rgba(183, 121, 31, .1);
-    --bad: #d64545;
-    --bad-dim: rgba(214, 69, 69, .1);
-    --accent: #0f9d63;
-    --accent-ink: #ffffff;
-    --s1: #0f9d63; --s2: #2f6fdb; --s3: #c27c0e; --s4: #8b4fd6; --s5: #d4572c; --s6: #0f8fa3;
+    --bg: oklch(0.962 0.012 80);            /* #F7F4EF */
+    --panel: oklch(0.985 0.006 85);         /* #FDFBF8 */
+    --panel-2: oklch(0.928 0.014 75);       /* #EFEBE3 */
+    --line: oklch(0.880 0.012 70);          /* #E0D9D0 */
+    --text: oklch(0.183 0.012 50);          /* #1A1714 */
+    --muted: oklch(0.400 0.018 55);
+    --faint: oklch(0.510 0.014 60);
+    --ok: oklch(0.435 0.130 150);
+    --warn: oklch(0.475 0.130 55);
+    --bad: oklch(0.577 0.245 27.325);
+    --accent-soft: oklch(0.928 0.030 60);   /* #F2E4D8 */
+    --ok-dim: color-mix(in oklch, var(--ok) 11%, transparent);
+    --warn-dim: color-mix(in oklch, var(--warn) 11%, transparent);
+    --bad-dim: color-mix(in oklch, var(--bad) 10%, transparent);
+    --s1: oklch(0.598 0.135 45); --s2: oklch(0.550 0.110 185); --s3: oklch(0.680 0.160 70);
+    --s4: oklch(0.520 0.170 300); --s5: oklch(0.550 0.140 240); --s6: oklch(0.560 0.130 155);
+    --side-bg: oklch(0.180 0.012 50);
+    --side-hover: oklch(0.240 0.012 50);
+    --side-active: oklch(0.280 0.012 50);
+    --side-line: oklch(0.280 0.010 50);
     color-scheme: light;
   }
 }
+::selection { background: var(--accent-soft); color: var(--text); }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -62,8 +87,12 @@ code, .mono { font-family: var(--mono); font-size: .92em; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* ── Brand ─────────────────────────────────────────────────────────────── */
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; }
-.brand-lg { font-size: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
+.brand-name { font-family: var(--display); font-weight: 500; font-size: 19px; letter-spacing: 0; }
+.brand-name b { font-family: var(--sans); font-weight: 600; font-size: .72em; letter-spacing: .04em; color: var(--accent); margin-left: 5px; }
+.brand-lg .brand-name { font-size: 26px; }
+.logo { display: block; flex: none; border-radius: 22%; }
+.brand-lg { gap: 12px; }
 .dot {
   width: 10px; height: 10px; border-radius: 50%; background: var(--faint); flex: none;
   box-shadow: 0 0 0 4px transparent; transition: background .3s, box-shadow .3s;
@@ -82,10 +111,15 @@ code, .mono { font-family: var(--mono); font-size: .92em; }
 /* ── Shell ─────────────────────────────────────────────────────────────── */
 .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100%; }
 .sidebar {
-  border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column;
-  gap: 6px; position: sticky; top: 0; height: 100vh; background: var(--bg);
+  /* Re-point the shared tokens so everything inside uses the dark sidebar colours. */
+  --text: var(--side-text); --muted: var(--side-muted); --faint: var(--side-faint);
+  --panel: var(--side-hover); --panel-2: var(--side-active); --line: var(--side-line);
+  border-right: 1px solid var(--side-line); padding: 22px 16px; display: flex; flex-direction: column;
+  gap: 6px; position: sticky; top: 0; height: 100vh; background: var(--side-bg); color: var(--side-text);
 }
-.host { color: var(--faint); font-size: 12px; margin: 2px 0 18px 20px; overflow-wrap: anywhere; }
+.host-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 18px 4px; min-width: 0; }
+.host-row .dot { width: 8px; height: 8px; }
+.host { color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
 .sidebar nav { display: grid; gap: 2px; }
 .sidebar nav a {
   text-decoration: none; color: var(--muted); padding: 8px 10px; border-radius: 8px; font-weight: 500;
@@ -98,7 +132,7 @@ code, .mono { font-family: var(--mono); font-size: .92em; }
 
 .content { padding: 28px 32px 64px; max-width: 1180px; width: 100%; outline: none; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-.page-head h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.page-head h1 { margin: 0; font: 500 30px/1.15 var(--display); letter-spacing: -.01em; }
 .page-head p { margin: 4px 0 0; color: var(--muted); }
 
 /* ── Building blocks ───────────────────────────────────────────────────── */
@@ -127,7 +161,7 @@ td.wrap { white-space: normal; }
   padding: 4px 7px; border-radius: 6px; background: var(--panel-2); color: var(--muted);
   border: 1px solid var(--line); margin: 1px 4px 1px 0;
 }
-.chip.role { color: var(--text); border-color: transparent; background: var(--ok-dim); }
+.chip.role { color: var(--text); border-color: transparent; background: var(--accent-soft); }
 .tag { font-family: var(--mono); font-size: 13px; }
 
 .status { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
@@ -233,19 +267,23 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 
 /* API families: one colour per API, used everywhere on the Docs page. */
 .docs, .docs-hero {
-  --f-chat: #4fd1c5; --f-embed: #a78bfa; --f-speech: #f6ad55; --f-connect: #63b3ed;
-  --c-tools: #63b3ed; --c-thinking: #f687b3; --c-vision: #f6e05e; --c-embedding: #a78bfa; --c-speech: #f6ad55;
-  --code-bg: #0b0e12;
-  --tk-comment: #7a8699; --tk-string: #f0b86e; --tk-keyword: #f38ba8; --tk-fn: #7cc4fa;
-  --tk-number: #c3a6ff; --tk-key: #5eead4; --tk-var: #ff9e7a; --tk-type: #f6e05e; --tk-punct: #9aa5b4;
+  /* Chat, the main API, takes the brand sienna; the others come from the frontends' chart palette. */
+  --f-chat: oklch(0.700 0.150 45); --f-embed: oklch(0.740 0.110 185); --f-speech: oklch(0.740 0.140 300); --f-connect: oklch(0.740 0.120 240);
+  --c-tools: var(--f-connect); --c-thinking: oklch(0.740 0.140 355); --c-vision: oklch(0.800 0.140 85);
+  --c-embedding: var(--f-embed); --c-speech: var(--f-speech);
+  --code-bg: oklch(0.115 0.010 50);
+  --tk-comment: oklch(0.630 0.012 58); --tk-string: oklch(0.800 0.120 75); --tk-keyword: oklch(0.720 0.150 40);
+  --tk-fn: oklch(0.780 0.110 235); --tk-number: oklch(0.760 0.120 300); --tk-key: oklch(0.800 0.100 180);
+  --tk-var: oklch(0.760 0.140 30); --tk-type: oklch(0.840 0.130 90); --tk-punct: oklch(0.680 0.014 60);
 }
 @media (prefers-color-scheme: light) {
   .docs, .docs-hero {
-    --f-chat: #0f766e; --f-embed: #6d28d9; --f-speech: #b45309; --f-connect: #0369a1;
-    --c-tools: #0369a1; --c-thinking: #be185d; --c-vision: #a16207; --c-embedding: #6d28d9; --c-speech: #b45309;
-    --code-bg: #fbfcfd;
-    --tk-comment: #6b7280; --tk-string: #b45309; --tk-keyword: #be185d; --tk-fn: #0369a1;
-    --tk-number: #6d28d9; --tk-key: #0f766e; --tk-var: #c2410c; --tk-type: #a16207; --tk-punct: #64748b;
+    --f-chat: oklch(0.560 0.140 45); --f-embed: oklch(0.500 0.100 185); --f-speech: oklch(0.500 0.160 300); --f-connect: oklch(0.500 0.130 240);
+    --c-thinking: oklch(0.520 0.170 355); --c-vision: oklch(0.540 0.120 75);
+    --code-bg: oklch(0.975 0.008 80);
+    --tk-comment: oklch(0.510 0.014 60); --tk-string: oklch(0.500 0.120 65); --tk-keyword: oklch(0.520 0.160 35);
+    --tk-fn: oklch(0.470 0.130 240); --tk-number: oklch(0.480 0.170 300); --tk-key: oklch(0.460 0.090 185);
+    --tk-var: oklch(0.520 0.170 35); --tk-type: oklch(0.500 0.110 85); --tk-punct: oklch(0.450 0.015 55);
   }
 }
 .fam-chat { --fam: var(--f-chat); }

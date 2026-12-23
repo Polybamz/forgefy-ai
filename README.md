@@ -1,4 +1,6 @@
-# Self-hosted models (forgefy-models)
+<img src="api/app/static/admin/logo.svg" width="72" height="72" alt="Forgefy VIZON AI logo">
+
+# Forgefy VIZON AI
 
 Free, open-weight AI models running on your own VPS, behind API keys, for your
 apps — Forgefy, Vndor, anything else — and for anyone you give a key to.

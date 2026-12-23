@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Forgefy VIZON AI">
+  <title>Forgefy VIZON AI</title>
+  <defs>
+    <linearGradient id="arm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8955C"/>
+      <stop offset="1" stop-color="#C4622D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#E8955C" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#E8955C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#1A1714"/>
+  <!-- the V: two blades that don't quite meet -->
+  <polygon points="9,15 18.5,15 31,49.5 27,49.5" fill="#F7F4EF"/>
+  <polygon points="55,15 45.5,15 33,49.5 37,49.5" fill="url(#arm)"/>
+  <!-- the lens: a sensor where the blades point -->
+  <circle cx="32" cy="21" r="11.5" fill="url(#glow)"/>
+  <circle cx="32" cy="21" r="6.6" fill="none" stroke="#E8955C" stroke-width="1.5"/>
+  <circle cx="32" cy="21" r="3.7" fill="#C4622D"/>
+  <rect x="27.9" y="20.5" width="8.2" height="1" fill="#1A1714"/>
+</svg>

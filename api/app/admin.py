@@ -215,7 +215,7 @@ async def docs() -> dict[str, Any]:
     from fastapi.responses import JSONResponse
 
     openapi_schema = get_openapi(
-        title="Forgefy Admin API",
+        title="Forgefy VIZON AI Admin API",
         version="1.0.0",
         description="Admin API for managing models, keys, and usage statistics.",
         routes=router.routes,

@@ -274,6 +274,7 @@ async function docs(c) {
   modes.id = "d-modes";
 
   // ── Skills & plugins ──
+  // Built from tested files by gen_section.py; the code runs as shown against this server.
   const skillMd = `
 ---
 name: product-listing
@@ -289,90 +290,28 @@ Write the listing in this order:
 4. Price in FCFA, if given
 
 Keep it friendly and plain. Answer in the customer's language (English or French).`;
+  const howTo = (file) => `Add a skill: a folder in skills/ with a SKILL.md. Add a plugin: a folder in plugins/ with a ${file}. No code changes needed: both are picked up when the app starts.`;
 
   const skills = panel("Skills & plugins", h("div", { class: "panel-body stack" },
     h("div", { class: "prose" },
-      h("p", {}, "This server only runs the models. ", h("strong", {}, "Skills and plugins live in the tool or app that calls it"),
-        ", so each app can use the ones it wants, and you add or change them without touching the server."),
+      h("p", {}, "Your models can follow ", h("strong", {}, "skills"), " and use ", h("strong", {}, "plugins"),
+        " that you choose, app by app. They live in your app, not on this server, so each app has its own and you add or change them without touching the server."),
       h("ul", {},
         h("li", {}, h("strong", {}, "A skill"), " is a folder with a ", h("code", {}, "SKILL.md"),
-          " file: a name, a one-line description of when to use it, and instructions. The model sees only the descriptions, and reads a skill's instructions when a task matches."),
-        h("li", {}, h("strong", {}, "A plugin"), " bundles skills with tools: MCP servers, subagents and hooks, or in your own app, functions the model can call.")),
-      h("p", {}, "Pick the way that matches where you use the models. All three need a model with the ",
-        capChip("tools"), " capability; ", h("code", {}, generalName), " has it.")),
+          " file: a name, one line on when to use it, and instructions. For example: how to write a product listing, your refund policy, or a report format."),
+        h("li", {}, h("strong", {}, "A plugin"), " is a folder with tools the model can call, and the code that runs them. For example: look up an order, check stock, or send an SMS.")),
+      h("p", {}, "How a request works:"),
+      h("ol", {},
+        h("li", {}, "Your app sends the question with the skills' names and descriptions (not their full text) and the plugins' tools."),
+        h("li", {}, "If the question matches a skill, the model calls ", h("code", {}, "read_skill"), " and your app sends back that skill's instructions."),
+        h("li", {}, "If the model needs data or an action, it calls a plugin's tool; your app runs the function and sends back the result."),
+        h("li", {}, "The model answers, following the skill and using the results.")),
+      h("p", {}, "Use a model with the ", capChip("tools"), " capability, such as ", h("code", {}, generalName),
+        ". Keep the tool name ", h("code", {}, "read_skill"), ": small models are sensitive to tool names, and qwen3 answers nothing when the same tool is called use_skill.")),
 
-    example("1. In Claude Code", "Claude Code loads skills, plugins and MCP servers itself. Point it at this server and use them as usual.", [
-      ["Claude Code", `
-# 1. Point Claude Code at this server (add these to your shell profile)
-export ANTHROPIC_BASE_URL=${BASE}
-export ANTHROPIC_API_KEY=${KEY}
-
-# 2. Add a skill: one folder per skill, with a SKILL.md inside
-mkdir -p .claude/skills/product-listing      # this project only
-mkdir -p ~/.claude/skills/product-listing    # every project
-
-# 3. Start it. Plugins and MCP servers are added the usual way, inside Claude Code:
-claude
-#   /plugin install <plugin>@<marketplace>
-#   /mcp`, "bash"],
-      ["SKILL.md", skillMd, "markdown"],
-      ["Plugin folder", `
-my-plugin/
-├── .claude-plugin/
-│   └── plugin.json        # name, version, description (optional)
-├── skills/
-│   └── product-listing/
-│       └── SKILL.md
-├── agents/                # subagents (optional)
-├── hooks/hooks.json       # hooks (optional)
-└── .mcp.json              # MCP servers, i.e. extra tools (optional)`, "tree"],
-    ], "Claude Code sends long instructions with every request: raise NUM_CTX to 32768 in the server's .env, and expect slower answers than from Claude itself.", "connect"),
-
-    example("2. In your app, with the Claude Agent SDK", "The Agent SDK is Claude Code as a library: your app gets the same skills, plugins, MCP servers and tools, running on this server's models.", [
-      ["Python", `
-# pip install claude-agent-sdk
-import asyncio
-import os
-
-from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
-
-options = ClaudeAgentOptions(
-    cwd="/srv/my-app",                    # skills in /srv/my-app/.claude/skills/
-    setting_sources=["project"],          # load the project's skills
-    skills="all",                         # or a list: ["product-listing"]
-    plugins=[{"type": "local", "path": "./plugins/my-plugin"}],
-    allowed_tools=["Read", "Grep", "Glob"],
-    env={"ANTHROPIC_BASE_URL": "${BASE}", "ANTHROPIC_API_KEY": os.environ["AI_API_KEY"]},
-)
-
-async def main():
-    async for message in query(prompt="Write a listing for a raffia tote bag", options=options):
-        if isinstance(message, ResultMessage) and message.subtype == "success":
-            print(message.result)
-
-asyncio.run(main())`, "python"],
-      ["TypeScript", `
-// npm install @anthropic-ai/claude-agent-sdk
-import { query } from "@anthropic-ai/claude-agent-sdk";
-
-for await (const message of query({
-  prompt: "Write a listing for a raffia tote bag",
-  options: {
-    cwd: "/srv/my-app",                   // skills in /srv/my-app/.claude/skills/
-    settingSources: ["project"],
-    skills: "all",
-    plugins: [{ type: "local", path: "./plugins/my-plugin" }],
-    allowedTools: ["Read", "Grep", "Glob"],
-    env: { ...process.env, ANTHROPIC_BASE_URL: "${BASE}", ANTHROPIC_API_KEY: process.env.AI_API_KEY },
-  },
-})) {
-  if (message.type === "result" && message.subtype === "success") console.log(message.result);
-}`, "typescript"],
-    ], "Plugin skills are named plugin-name:skill-name. To run one directly, send it as the prompt, e.g. \"/my-plugin:product-listing\".", "connect"),
-
-    example("3. In any app, with the OpenAI SDK", "No agent framework needed: keep skills as SKILL.md folders and plugins as functions, and give the model one tool to open a skill.", [
-      ["Python", `
-# Skills: ./skills/<name>/SKILL.md  ·  Plugins: tools plus the code that runs them
+    example("Add skills and plugins to a Python app", "One file for your app: it loads every skill and plugin it finds, and runs the conversation with the model.", [
+      ["assistant.py", `# pip install openai
+import importlib.util
 import json
 import os
 import pathlib
@@ -380,58 +319,186 @@ import pathlib
 from openai import OpenAI
 
 ai = OpenAI(base_url="${BASE}/v1", api_key=os.environ["AI_API_KEY"])
+MODEL = "general"
 
-def load_skill(path):
-    text = path.read_text(encoding="utf-8")
-    header = text.split("---")[1]
-    meta = dict(line.split(":", 1) for line in header.strip().splitlines())
-    return meta["name"].strip(), {"description": meta["description"].strip(), "text": text}
 
-SKILLS = dict(load_skill(p) for p in pathlib.Path("skills").glob("*/SKILL.md"))
+def load_skills(folder="skills"):
+    """Each skill is a folder with a SKILL.md: name and description at the top, instructions below."""
+    skills = {}
+    for path in pathlib.Path(folder).glob("*/SKILL.md"):
+        text = path.read_text(encoding="utf-8")
+        meta = dict(line.split(":", 1) for line in text.split("---")[1].strip().splitlines())
+        skills[meta["name"].strip()] = {"description": meta["description"].strip(), "text": text}
+    return skills
 
-# A plugin: what the model sees, and the function your app runs.
-PLUGINS = {
-    "get_order_status": ({
-        "type": "function",
-        "function": {
-            "name": "get_order_status",
-            "description": "Status of a customer's order",
-            "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]},
-        },
-    }, lambda args: {"order_id": args["order_id"], "status": "shipped"}),
-}
 
-read_skill = {
+def load_plugins(folder="plugins"):
+    """Each plugin is a folder with a plugin.py that lists its TOOLS and the HANDLERS that run them."""
+    tools, handlers = [], {}
+    for path in pathlib.Path(folder).glob("*/plugin.py"):
+        spec = importlib.util.spec_from_file_location(path.parent.name, path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        tools += module.TOOLS
+        handlers.update(module.HANDLERS)
+    return tools, handlers
+
+
+SKILLS = load_skills()
+PLUGIN_TOOLS, HANDLERS = load_plugins()
+READ_SKILL = {
     "type": "function",
     "function": {
-        "name": "read_skill",
+        "name": "read_skill",   # small models are sensitive to tool names: keep this one
         "description": "Read a skill's instructions before doing a task it covers.",
         "parameters": {"type": "object", "properties": {"name": {"type": "string", "enum": list(SKILLS)}}, "required": ["name"]},
     },
 }
-tools = [read_skill] + [spec for spec, _ in PLUGINS.values()]
-skill_list = "".join(f"\\n- {name}: {s['description']}" for name, s in SKILLS.items())
-messages = [
-    {"role": "system", "content": "When a task matches one of these skills, call read_skill first:" + skill_list},
-    {"role": "user", "content": "Write a listing for a raffia tote bag, 8500 FCFA"},
-]
 
-for _ in range(8):                        # stop runaway loops
-    reply = ai.chat.completions.create(model="${generalName}", messages=messages, tools=tools).choices[0].message
-    messages.append(reply)
-    if not reply.tool_calls:
-        break
-    for call in reply.tool_calls:
-        args = json.loads(call.function.arguments)
-        if call.function.name == "read_skill":
-            result = SKILLS[args["name"]]["text"]
-        else:
-            result = json.dumps(PLUGINS[call.function.name][1](args))
-        messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
-print(reply.content)`, "python"],
+def ask(question):
+    skill_list = "".join(f"\\n- {name}: {s['description']}" for name, s in SKILLS.items())
+    messages = [
+        {"role": "system", "content": "When a task matches one of these skills, call read_skill first:" + skill_list},
+        {"role": "user", "content": question},
+    ]
+    for _ in range(8):                      # stop runaway loops
+        reply = ai.chat.completions.create(model=MODEL, messages=messages, tools=[READ_SKILL] + PLUGIN_TOOLS).choices[0].message
+        messages.append(reply)
+        if not reply.tool_calls:
+            return reply.content
+        for call in reply.tool_calls:
+            name, args = call.function.name, json.loads(call.function.arguments)
+            if name == "read_skill":
+                result = SKILLS[args["name"]]["text"]
+            elif name in HANDLERS:
+                result = json.dumps(HANDLERS[name](**args))
+            else:
+                result = f"No tool named {name}"
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+    return "Stopped: too many steps."
+
+
+print(ask("Write a listing for a raffia tote bag, 8500 FCFA"))
+print(ask("Where is my order VN-1042?"))`, "python"],
       ["SKILL.md", skillMd, "markdown"],
-    ], "Only the skill descriptions go in every request; a skill's full text is sent only when the model asks for it, which keeps requests short and fast on a CPU. Tool names matter to small models: qwen3 calls a tool named read_skill reliably, but answers nothing when the same tool is named use_skill.", "connect")));
+      ["plugin.py", `# plugins/orders/plugin.py: the tools the model sees, and the code that runs them
+TOOLS = [{
+    "type": "function",
+    "function": {
+        "name": "get_order_status",
+        "description": "Status of a customer's order",
+        "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]},
+    },
+}]
+
+
+def get_order_status(order_id):
+    return {"order_id": order_id, "status": "shipped", "eta": "tomorrow"}   # look it up in your database
+
+
+HANDLERS = {"get_order_status": get_order_status}`, "python"],
+      ["Folders", `my-app/
+├── assistant.py
+├── skills/
+│   ├── product-listing/
+│   │   └── SKILL.md
+│   └── refund-policy/
+│       └── SKILL.md
+└── plugins/
+    └── orders/
+        └── plugin.py`, "tree"],
+    ], howTo("plugin.py")),
+
+    example("Add skills and plugins to a Node.js app", "The same, for JavaScript.", [
+      ["assistant.mjs", `// npm install openai
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import OpenAI from "openai";
+
+const ai = new OpenAI({ baseURL: "${BASE}/v1", apiKey: process.env.AI_API_KEY });
+const MODEL = "general";
+const folders = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : [])
+  .filter((d) => d.isDirectory()).map((d) => path.join(dir, d.name));
+
+// Skills: skills/<name>/SKILL.md, with name and description at the top
+const SKILLS = {};
+for (const dir of folders("skills")) {
+  const text = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8");
+  const meta = Object.fromEntries(text.split("---")[1].trim().split("\\n").map((line) => line.split(/:(.*)/s).map((s) => s.trim())));
+  SKILLS[meta.name] = { description: meta.description, text };
+}
+
+// Plugins: plugins/<name>/plugin.mjs, exporting TOOLS and HANDLERS
+const PLUGIN_TOOLS = [];
+const HANDLERS = {};
+for (const dir of folders("plugins")) {
+  const plugin = await import(pathToFileURL(path.resolve(dir, "plugin.mjs")).href);
+  PLUGIN_TOOLS.push(...plugin.TOOLS);
+  Object.assign(HANDLERS, plugin.HANDLERS);
+}
+
+const READ_SKILL = {
+  type: "function",
+  function: {
+    name: "read_skill", // small models are sensitive to tool names: keep this one
+    description: "Read a skill's instructions before doing a task it covers.",
+    parameters: { type: "object", properties: { name: { type: "string", enum: Object.keys(SKILLS) } }, required: ["name"] },
+  },
+};
+
+export async function ask(question) {
+  const skillList = Object.entries(SKILLS).map(([name, s]) => \`\\n- \${name}: \${s.description}\`).join("");
+  const messages = [
+    { role: "system", content: "When a task matches one of these skills, call read_skill first:" + skillList },
+    { role: "user", content: question },
+  ];
+  for (let step = 0; step < 8; step++) { // stop runaway loops
+    const res = await ai.chat.completions.create({ model: MODEL, messages, tools: [READ_SKILL, ...PLUGIN_TOOLS] });
+    const reply = res.choices[0].message;
+    messages.push(reply);
+    if (!reply.tool_calls?.length) return reply.content;
+    for (const call of reply.tool_calls) {
+      const name = call.function.name;
+      const args = JSON.parse(call.function.arguments);
+      const result = name === "read_skill" ? SKILLS[args.name].text
+        : HANDLERS[name] ? JSON.stringify(await HANDLERS[name](args))
+        : \`No tool named \${name}\`;
+      messages.push({ role: "tool", tool_call_id: call.id, content: result });
+    }
+  }
+  return "Stopped: too many steps.";
+}
+
+console.log(await ask("Write a listing for a raffia tote bag, 8500 FCFA"));`, "javascript"],
+      ["SKILL.md", skillMd, "markdown"],
+      ["plugin.mjs", `// plugins/orders/plugin.mjs: the tools the model sees, and the code that runs them
+export const TOOLS = [{
+  type: "function",
+  function: {
+    name: "get_order_status",
+    description: "Status of a customer's order",
+    parameters: { type: "object", properties: { order_id: { type: "string" } }, required: ["order_id"] },
+  },
+}];
+
+export const HANDLERS = {
+  get_order_status: async ({ order_id }) => ({ order_id, status: "shipped", eta: "tomorrow" }), // look it up in your database
+};`, "javascript"],
+      ["Folders", `my-app/
+├── assistant.mjs
+├── skills/
+│   ├── product-listing/
+│   │   └── SKILL.md
+│   └── refund-policy/
+│       └── SKILL.md
+└── plugins/
+    └── orders/
+        └── plugin.mjs`, "tree"],
+    ], howTo("plugin.mjs")),
+
+    h("p", { class: "faint small" }, "Claude Code and the Claude Agent SDK have their own skills and plugins, and can run on these models too: see the Claude Code example under Examples.")));
   skills.id = "d-skills";
 
   // ── Examples ──

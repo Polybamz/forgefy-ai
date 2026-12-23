@@ -48,7 +48,7 @@ class TestProtection:
     async def test_page_is_served_with_a_strict_csp(self, console):
         assert (await console.get("/admin")).status_code in (301, 302, 307, 308)
         page = await console.get("/admin/")
-        assert page.status_code == 200 and "Model server" in page.text
+        assert page.status_code == 200 and "Forgefy VIZON AI" in page.text
         csp = page.headers["content-security-policy"]
         assert "default-src 'self'" in csp and "frame-ancestors 'none'" in csp
         assert "unsafe-inline" not in csp
